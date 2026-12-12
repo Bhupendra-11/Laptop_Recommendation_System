@@ -9,5 +9,3 @@ pandas>=2.2
 joblib>=1.4
 # Workbook reader for the laptop dataset import command.
 openpyxl>=3.1
-gunicorn 
-whitenoise
