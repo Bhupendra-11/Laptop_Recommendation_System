@@ -1,0 +1,236 @@
+{% extends 'base.html' %}{% block title %}Help me choose a laptop{% endblock %}{% block content %}
+{% comment %}The form asks only for the details needed to recommend laptops.{% endcomment %}
+<section class="page-title page-hero compact finder-page-title">
+  <h1>Help me choose a laptop</h1>
+  <p>Answer a few easy questions. We will show you up to 3 laptops that fit.</p>
+</section>
+
+<section class="form-card form-panel wide finder-card">
+  <form method="post" id="finder-form" action="#results">
+    {% csrf_token %}
+    {% if form_errors %}<div class="errorlist" role="alert">{% for error in form_errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
+    {% comment %}The visitor's experience level controls which extra questions appear.{% endcomment %}
+    <fieldset class="choice-grid">
+      <legend>How well do you know laptops?</legend>
+      <label class="choice"><input type="radio" name="level" value="beginner" {% if selected.level == "beginner" %}checked{% endif %} /><span><b>Beginner</b><small>Keep it simple for me</small></span></label>
+      <label class="choice"><input type="radio" name="level" value="intermediate" {% if selected.level == "intermediate" %}checked{% endif %} /><span><b>Intermediate</b><small>I know the basics</small></span></label>
+      <label class="choice"><input type="radio" name="level" value="advanced" {% if selected.level == "advanced" %}checked{% endif %} /><span><b>Advanced</b><small>I want to choose every detail</small></span></label>
+    </fieldset>
+
+    <div class="field">
+      <label for="budget">1. How much can you spend?</label>
+      <!-- <span class="field-hint">Type an amount in rupees, or tap one of the buttons below.</span> -->
+      <div class="money-input"><span>₹</span><input id="budget" type="number" name="budget" min="10000" step="1000" value="{{ selected.budget }}" placeholder="Leave blank to see all prices" /></div>
+      <div class="chips">
+        <button type="button" data-budget="40000">Up to ₹40,000</button>
+        <button type="button" data-budget="65000">Up to ₹65,000</button>
+        <button type="button" data-budget="100000">Up to ₹1,00,000</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="category">2. What will you use it for?</label>
+      <!-- <span class="field-hint">Choose a category, or describe your needs below in your own words.</span> -->
+      <select id="category" name="category">
+        <option value="" {% if not selected.category %}selected{% endif %}>A bit of everything</option>
+        <option value="Study" {% if selected.category == "Study" %}selected{% endif %}>Study and online classes</option>
+        <option value="Everyday" {% if selected.category == "Everyday" %}selected{% endif %}>Daily work and browsing</option>
+        <option value="Business" {% if selected.category == "Business" %}selected{% endif %}>Office and business work</option>
+        <option value="Creator" {% if selected.category == "Creator" %}selected{% endif %}>Photo, video and design</option>
+        <option value="Gaming" {% if selected.category == "Gaming" %}selected{% endif %}>Gaming</option>
+      </select>
+    </div>
+
+    <div class="field finder-purpose-field">
+      <label for="purpose">What are you buying a laptop for?</label>
+      <!-- <span class="field-hint">For example: college coding, office calls, video editing, or gaming.</span> -->
+      <textarea id="purpose" name="purpose" rows="3" maxlength="300" placeholder="Tell us what you plan to do with it">{{ selected.purpose }}</textarea>
+    </div>
+
+    {% comment %}Intermediate and advanced visitors can enter any minimum and maximum specs.{% endcomment %}
+    <div class="field level-option" data-level="intermediate advanced" {% if selected.level != "intermediate" and selected.level != "advanced" %}hidden{% endif %}>
+      <label>Memory (RAM)</label>
+      <!-- <span class="field-hint">Choose a RAM capacity band to match the kind of work you do.</span> -->
+      <select id="min-ram" name="min_ram">
+        <option value="" {% if not selected.min_ram %}selected{% endif %}>Any RAM</option>
+        {% for option in ram_options %}<option value="{{ option.value }}" {% if selected.min_ram == option.value %}selected{% endif %}>{{ option.label }}</option>{% endfor %}
+      </select>
+      <details class="finder-tier-guide"><summary>What each RAM tier is suited for</summary>
+        <ul>
+          <li><b>4 GB:</b> Basic Chromebook use, web browsing and light documents.</li>
+          <li><b>8 GB:</b> Student and everyday office work, calls and a few browser tabs.</li>
+          <li><b>12–16 GB:</b> Multitasking, coding, photo editing and casual gaming.</li>
+          <li><b>18–24 GB:</b> Heavier creative work and select higher-memory configurations.</li>
+          <li><b>32–36 GB:</b> Gaming and creator work such as 4K editing and large design files.</li>
+          <li><b>48–64 GB:</b> Workstations, 3D rendering and virtual machines.</li>
+          <li><b>96–128 GB+:</b> Flagship workstations, local AI and scientific workloads.</li>
+        </ul>
+      </details>
+    </div>
+
+    <div class="field level-option" data-level="intermediate advanced" {% if selected.level != "intermediate" and selected.level != "advanced" %}hidden{% endif %}>
+      <label>Storage (SSD)</label>
+      <!-- <span class="field-hint">Choose a storage band from entry-level capacity through high-capacity SSDs.</span> -->
+      <select id="min-storage" name="min_storage">
+        <option value="" {% if not selected.min_storage %}selected{% endif %}>Any storage</option>
+        {% for option in storage_options %}<option value="{{ option.value }}" {% if selected.min_storage == option.value %}selected{% endif %}>{{ option.label }}</option>{% endfor %}
+      </select>
+      <details class="finder-tier-guide"><summary>What each storage tier is suited for</summary>
+        <ul>
+          <li><b>64–128 GB:</b> Entry-level or cloud-focused laptops.</li>
+          <li><b>256 GB:</b> Entry-level SSD capacity when using cloud storage.</li>
+          <li><b>512 GB:</b> Everyday apps, documents and personal media.</li>
+          <li><b>1–2 TB:</b> Game libraries and larger creative projects.</li>
+          <li><b>4–8 TB:</b> High-capacity local storage for large archives and projects.</li>
+        </ul>
+      </details>
+    </div>
+
+    {% comment %}Advanced visitors can also choose the processor, graphics and screen size.{% endcomment %}
+    <p class="extra-title level-option" data-level="advanced" {% if selected.level != "advanced" %}hidden{% endif %}>More choices</p>
+
+    <div class="field level-option" data-level="advanced" {% if selected.level != "advanced" %}hidden{% endif %}>
+      <label for="processor-family">Processor (the brain of the laptop)</label>
+      <!-- <span class="field-hint">All processor families from entry-level to flagship are listed by performance tier.</span> -->
+      <select id="processor-family" name="processor_family">
+        <option value="" {% if not selected.processor_family %}selected{% endif %}>Any processor</option>
+        <optgroup label="Ultra-Basic / Entry-Level">
+          <option value="intel-celeron" {% if selected.processor_family == "intel-celeron" %}selected{% endif %}>Intel Celeron</option>
+          <option value="intel-pentium" {% if selected.processor_family == "intel-pentium" %}selected{% endif %}>Intel Pentium</option>
+          <option value="intel-n-series" {% if selected.processor_family == "intel-n-series" %}selected{% endif %}>Intel N-series (N100 / N150)</option>
+          <option value="amd-athlon" {% if selected.processor_family == "amd-athlon" %}selected{% endif %}>AMD Athlon</option>
+        </optgroup>
+        <optgroup label="Budget Everyday">
+          <option value="intel-core-i3" {% if selected.processor_family == "intel-core-i3" %}selected{% endif %}>Intel Core i3</option>
+          <option value="intel-core-3" {% if selected.processor_family == "intel-core-3" %}selected{% endif %}>Intel Core 3</option>
+          <option value="amd-ryzen-3" {% if selected.processor_family == "amd-ryzen-3" %}selected{% endif %}>AMD Ryzen 3</option>
+        </optgroup>
+        <optgroup label="Mainstream Sweet Spot">
+          <option value="intel-core-i5" {% if selected.processor_family == "intel-core-i5" %}selected{% endif %}>Intel Core i5</option>
+          <option value="intel-core-ultra-5" {% if selected.processor_family == "intel-core-ultra-5" %}selected{% endif %}>Intel Core Ultra 5</option>
+          <option value="amd-ryzen-5" {% if selected.processor_family == "amd-ryzen-5" %}selected{% endif %}>AMD Ryzen 5</option>
+          <option value="amd-ryzen-ai-5" {% if selected.processor_family == "amd-ryzen-ai-5" %}selected{% endif %}>AMD Ryzen AI 5</option>
+          <option value="apple-m3" {% if selected.processor_family == "apple-m3" %}selected{% endif %}>Apple M3</option>
+          <option value="apple-m4" {% if selected.processor_family == "apple-m4" %}selected{% endif %}>Apple M4</option>
+          <option value="apple-m5" {% if selected.processor_family == "apple-m5" %}selected{% endif %}>Apple M5</option>
+          <option value="qualcomm-x-plus" {% if selected.processor_family == "qualcomm-x-plus" %}selected{% endif %}>Qualcomm Snapdragon X Plus</option>
+          <option value="qualcomm-x2-plus" {% if selected.processor_family == "qualcomm-x2-plus" %}selected{% endif %}>Qualcomm Snapdragon X2 Plus</option>
+        </optgroup>
+        <optgroup label="High Performance &amp; Creator">
+          <option value="intel-core-i7" {% if selected.processor_family == "intel-core-i7" %}selected{% endif %}>Intel Core i7</option>
+          <option value="intel-core-ultra-7" {% if selected.processor_family == "intel-core-ultra-7" %}selected{% endif %}>Intel Core Ultra 7</option>
+          <option value="amd-ryzen-7" {% if selected.processor_family == "amd-ryzen-7" %}selected{% endif %}>AMD Ryzen 7</option>
+          <option value="amd-ryzen-ai-7" {% if selected.processor_family == "amd-ryzen-ai-7" %}selected{% endif %}>AMD Ryzen AI 7</option>
+          <option value="apple-m4-pro" {% if selected.processor_family == "apple-m4-pro" %}selected{% endif %}>Apple M4 Pro</option>
+          <option value="apple-m5-pro" {% if selected.processor_family == "apple-m5-pro" %}selected{% endif %}>Apple M5 Pro</option>
+          <option value="qualcomm-x-elite" {% if selected.processor_family == "qualcomm-x-elite" %}selected{% endif %}>Qualcomm Snapdragon X Elite</option>
+          <option value="qualcomm-x2-elite" {% if selected.processor_family == "qualcomm-x2-elite" %}selected{% endif %}>Qualcomm Snapdragon X2 Elite</option>
+        </optgroup>
+        <optgroup label="Flagship &amp; Workstation">
+          <option value="intel-core-i9" {% if selected.processor_family == "intel-core-i9" %}selected{% endif %}>Intel Core i9</option>
+          <option value="intel-core-ultra-9" {% if selected.processor_family == "intel-core-ultra-9" %}selected{% endif %}>Intel Core Ultra 9</option>
+          <option value="intel-hx" {% if selected.processor_family == "intel-hx" %}selected{% endif %}>Intel Core i9 / Core Ultra 9 HX</option>
+          <option value="amd-ryzen-9" {% if selected.processor_family == "amd-ryzen-9" %}selected{% endif %}>AMD Ryzen 9</option>
+          <option value="amd-ryzen-ai-9" {% if selected.processor_family == "amd-ryzen-ai-9" %}selected{% endif %}>AMD Ryzen AI 9</option>
+          <option value="amd-ryzen-ai-max" {% if selected.processor_family == "amd-ryzen-ai-max" %}selected{% endif %}>AMD Ryzen AI Max+</option>
+          <option value="apple-m4-max" {% if selected.processor_family == "apple-m4-max" %}selected{% endif %}>Apple M4 Max</option>
+          <option value="apple-m5-max" {% if selected.processor_family == "apple-m5-max" %}selected{% endif %}>Apple M5 Max</option>
+          <option value="qualcomm-x2-elite-extreme" {% if selected.processor_family == "qualcomm-x2-elite-extreme" %}selected{% endif %}>Qualcomm Snapdragon X2 Elite Extreme</option>
+        </optgroup>
+      </select>
+      <details class="finder-tier-guide"><summary>Processor brands and examples by tier</summary>
+        <ul>
+          <li><b>Ultra-Basic / Entry-Level:</b> Intel Celeron, Pentium and N-series; AMD Athlon. Basic browsing, email and documents.</li>
+          <li><b>Budget Everyday:</b> Intel Core i3 / Core 3 and AMD Ryzen 3. Student work, calls, streaming and office tasks.</li>
+          <li><b>Mainstream Sweet Spot:</b> Intel Core i5 / Core Ultra 5, AMD Ryzen 5 / Ryzen AI 5, base Apple M-series and Snapdragon X Plus. Multitasking, coding and casual gaming.</li>
+          <li><b>High Performance &amp; Creator:</b> Intel Core i7 / Core Ultra 7, AMD Ryzen 7 / Ryzen AI 7, Apple M-series Pro and Snapdragon X Elite. 4K editing, demanding games and virtual machines.</li>
+          <li><b>Flagship &amp; Workstation:</b> Intel Core i9 / Core Ultra 9 HX, AMD Ryzen 9 / Ryzen AI 9 / Max+, Apple M-series Max and Snapdragon X2 Elite Extreme. Rendering, 8K video and local AI.</li>
+        </ul>
+        <div class="finder-tier-table-wrap">
+          <table class="finder-tier-table">
+            <thead><tr><th>Performance tier</th><th>Intel</th><th>AMD</th><th>Apple</th><th>Qualcomm</th></tr></thead>
+            <tbody>
+              <tr><th>Minimum (Basic)</th><td>Celeron / Pentium / N-series</td><td>Athlon</td><td>—</td><td>—</td></tr>
+              <tr><th>Entry</th><td>Core i3 / Core 3</td><td>Ryzen 3</td><td>—</td><td>—</td></tr>
+              <tr><th>Mid-Range</th><td>Core i5 / Core Ultra 5</td><td>Ryzen 5 / Ryzen AI 5</td><td>M3 / M4 / M5</td><td>Snapdragon X Plus / X2 Plus</td></tr>
+              <tr><th>Upper-Mid</th><td>Core i7 / Core Ultra 7</td><td>Ryzen 7 / Ryzen AI 7</td><td>M4 Pro / M5 Pro</td><td>Snapdragon X Elite / X2 Elite</td></tr>
+              <tr><th>Maximum (Flagship)</th><td>Core i9 / Core Ultra 9 (HX)</td><td>Ryzen 9 / Ryzen AI 9 / Max+</td><td>M4 Max / M5 Max</td><td>Snapdragon X2 Elite Extreme</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+
+    <div class="field level-option" data-level="advanced" {% if selected.level != "advanced" %}hidden{% endif %}>
+      <label for="graphics">Graphics (needed for games and 3D work)</label>
+      <select id="graphics" name="graphics">
+        <option value="" {% if not selected.graphics %}selected{% endif %}>Any</option>
+        <option value="dedicated" {% if selected.graphics == "dedicated" %}selected{% endif %}>Any dedicated graphics card</option>
+        <option value="integrated" {% if selected.graphics == "integrated" %}selected{% endif %}>Built-in graphics</option>
+        {% for tier in gpu_tiers %}
+          <optgroup label="{{ tier.label }}">
+            {% for gpu in tier.options %}<option value="{{ gpu.value }}" {% if selected.graphics == gpu.value %}selected{% endif %}>{{ gpu.label }}</option>{% endfor %}
+          </optgroup>
+        {% endfor %}
+      </select>
+      <details class="finder-tier-guide"><summary>Graphics tiers and GPU families</summary>
+        <ul>{% for tier in gpu_tiers %}<li><b>{{ tier.label }}:</b> {% for gpu in tier.options %}{{ gpu.label }}{% if not forloop.last %}; {% endif %}{% endfor %}</li>{% endfor %}</ul>
+      </details>
+    </div>
+
+    <div class="field level-option" data-level="advanced" {% if selected.level != "advanced" %}hidden{% endif %}>
+      <label for="screen-size">Screen size</label>
+      <span class="field-hint">Choose a size range to match the portability or workspace you need.</span>
+      <select id="screen-size" name="screen_size">
+        <option value="" {% if not selected.screen_size %}selected{% endif %}>Any screen size</option>
+        {% for option in screen_options %}<option value="{{ option.value }}" {% if selected.screen_size == option.value %}selected{% endif %}>{{ option.label }}</option>{% endfor %}
+      </select>
+      <details class="finder-tier-guide"><summary>What each screen size is suited for</summary>
+        <ul>
+          <li><b>11.6–12.5 inches:</b> Ultra-compact Chromebooks, student laptops and rugged mini notebooks for basic browsing and portability.</li>
+          <li><b>13.3–13.6 inches:</b> Thin-and-light ultrabooks for travel, writing and daily commuting.</li>
+          <li><b>14–14.5 inches:</b> A portability and workspace balance for coding, office work and compact performance laptops.</li>
+          <li><b>15.3–15.6 inches:</b> Mainstream everyday laptops, budget gaming and office work; often includes a number pad.</li>
+          <li><b>16–16.2 inches:</b> Creator and mid-to-high-end gaming laptops with extra vertical workspace.</li>
+          <li><b>17.3–18 inches:</b> Large desktop-replacement laptops for gaming, video editing, CAD and multitasking.</li>
+        </ul>
+      </details>
+    </div>
+
+    <div class="field level-option" data-level="advanced" {% if selected.level != "advanced" %}hidden{% endif %}>
+      <label for="gpu-query">Graphics model or family</label>
+      <span class="field-hint">Choose a GPU family above, or type a specific model here.</span>
+      <input id="gpu-query" name="gpu_query" list="finder-gpus" value="{{ selected.gpu_query }}" placeholder="For example, RTX 4060 or Radeon" />
+      <datalist id="finder-gpus">{% for gpu in gpu_options %}<option value="{{ gpu }}">{% endfor %}</datalist>
+    </div>
+
+    <button class="btn btn-primary btn-big" type="submit">Show my laptops</button>
+  </form>
+</section>
+
+<div id="results">
+{% if purpose_hint %}<p class="note">{{ purpose_hint }}</p>{% endif %}
+{% if results %}
+{% comment %}The view returns up to three matching laptops for these cards.{% endcomment %}
+<section class="section finder-results">
+  <div class="section-head">
+    <h2>{% if close_matches %}Close matches for you{% else %}Your best matches{% endif %}</h2>
+    <span class="hint">Tick 2 or 3 laptops to compare them.</span>
+  </div>
+  {% if close_matches %}
+  <div class="note">We did not find a laptop with every detail you chose. These laptops fit your budget{% if selected.category %} and use{% endif %}. Please check the details before you decide.</div>
+  {% endif %}
+  {% if ml_used %}<p class="hint">{% if knn_ml_used %}The notebook’s KNN recommender{% endif %}{% if purpose_ml_used %}{% if knn_ml_used %} and {% endif %}purpose model{% endif %}{% if price_ml_used %}{% if knn_ml_used or purpose_ml_used %} and {% endif %}price model{% endif %} helped rank these matches. Results are a guide because some laptop specifications are not in the catalog.</p>{% endif %}
+  <div class="product-grid">
+    {% for laptop in results %}{% include 'market/_laptop_card.html' with compare=True %}{% endfor %}
+  </div>
+</section>
+{% elif request.method == "POST" and not form_errors %}
+<section class="section finder-empty" role="status" aria-live="polite">
+  <h2>No laptops found for these filters</h2>
+  <p>Try increasing your budget, choosing a different use, or relaxing the RAM, storage, processor, graphics, or screen filters.</p>
+</section>
+{% endif %}
+</div>
+{% endblock %}
+

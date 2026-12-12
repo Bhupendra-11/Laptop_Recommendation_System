@@ -1,0 +1,12 @@
+{% comment %}Show up to four clickable photos; the fourth tile counts any extra photos.{% endcomment %}
+<div class="photo-gallery" data-photo-gallery data-photo-count="{{ photos|length }}" aria-label="Photos of {{ photo_label }}">
+  {% for photo in photos|slice:":4" %}
+    <button class="photo-gallery-tile" type="button" data-photo-open data-photo-index="{{ forloop.counter0 }}" aria-label="Open photo {{ forloop.counter }} of {{ photos|length }}">
+      <img src="{{ photo.image.url }}" alt="{{ photo_label }} photo {{ forloop.counter }}" loading="lazy" />
+      {% if forloop.counter == 4 and photos|length > 4 %}<span class="photo-gallery-more">+{{ photos|length|add:"-4" }}</span>{% endif %}
+    </button>
+  {% endfor %}
+  <div class="photo-gallery-sources" hidden>
+    {% for photo in photos %}<span data-photo-source data-src="{{ photo.image.url }}" data-alt="{{ photo_label }} photo {{ forloop.counter }}"></span>{% endfor %}
+  </div>
+</div>

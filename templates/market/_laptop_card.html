@@ -1,0 +1,40 @@
+{% load inr %}
+{% comment %}Reusable card showing one laptop's name, key specs and price.{% endcomment %}
+<article class="product-card{% if row %} product-card-row{% endif %}">
+  <div class="laptop-art product-image">
+    {% with photos=laptop.photos.all %}
+      {% if photos %}
+        <div class="laptop-photo-gallery" data-photo-gallery>
+          <button class="laptop-photo-open" type="button" data-photo-open data-photo-index="0" aria-label="View photos of {{ laptop.name }}"><img class="laptop-photo" src="{{ photos.0.image.url }}" alt="{{ laptop.name }}" loading="lazy" />{% if photos|length > 1 %}<span class="laptop-photo-count">View {{ photos|length }} photos</span>{% endif %}</button>
+          <div class="photo-gallery-sources" hidden>{% for photo in photos %}<span data-photo-source data-src="{{ photo.image.url }}" data-alt="{{ laptop.name }} photo {{ forloop.counter }}"></span>{% endfor %}</div>
+        </div>
+      {% elif laptop.image_url %}<img class="laptop-photo" src="{{ laptop.image_url }}" alt="{{ laptop.name }}" loading="lazy" />
+      {% else %}<div class="laptop-art-fallback" aria-hidden="true"><span class="laptop-art-screen"><span class="image-mark">{{ laptop.brand }}</span></span><span class="laptop-art-base"></span><span class="image-caption">11LAPTOPS PICK</span></div>{% endif %}
+    {% endwith %}
+  </div>
+  <div class="card-top"><span class="card-brand">{{ laptop.brand }}</span>{% if laptop.is_demo %}<span class="badge badge-warn sample-data-badge">Sample data</span>{% endif %}</div>
+  <div class="card-body product-info">
+    <span class="badge product-category">{{ laptop.category }}</span>
+    <h3><a href="{% url 'detail' laptop.pk %}">{{ laptop.name }}</a></h3>
+    <ul class="spec-list">
+      <li><span class="spec-label">Processor:</span><span class="spec-value">{{ laptop.processor|default:'Not listed' }}</span></li>
+      <li><span class="spec-label">Memory (RAM):</span><span class="spec-value">{% if laptop.ram_gb %}{{ laptop.ram_gb }} GB {{ laptop.memory_type }}{% else %}Not listed{% endif %}</span></li>
+      <li><span class="spec-label">Storage:</span><span class="spec-value">{{ laptop.storage_gb|storage_label }}</span></li>
+      <li><span class="spec-label">Graphics:</span><span class="spec-value">{{ laptop.gpu|default:'Not listed' }}</span></li>
+      <li><span class="spec-label">Screen:</span><span class="spec-value">{% if laptop.screen_inches %}{{ laptop.screen_inches }} inch{% else %}Not listed{% endif %}</span></li>
+      <li><span class="spec-label">OS:</span><span class="spec-value">{{ laptop.operating_system }}</span></li>
+    </ul>
+    <div class="card-foot product-bottom">
+      <b class="price">{% if laptop.price_inr %}₹{{ laptop.price_inr|inr }}{% else %}Price not listed{% endif %}</b>
+      <a class="btn btn-light button" href="{% url 'detail' laptop.pk %}">See details</a>
+      {% if laptop.price_inr and laptop.product_url %}<a class="btn btn-light button retailer-link" href="{{ laptop.product_url }}" target="_blank" rel="noopener">Check on Amazon</a>{% endif %}
+      <div class="card-tools-row">
+        {% comment %}Only show the compare checkbox on pages that pass compare=True.{% endcomment %}
+        {% if compare %}<label class="check-compare"><input type="checkbox" class="compare-check" value="{{ laptop.pk }}" data-laptop-name="{{ laptop.name }}" data-laptop-brand="{{ laptop.brand }}" data-laptop-price="{{ laptop.price_inr }}" /> Add to compare</label>{% endif %}
+        {% include 'market/_wishlist_button.html' %}
+      </div>
+    </div>
+  </div>
+</article>
+
+

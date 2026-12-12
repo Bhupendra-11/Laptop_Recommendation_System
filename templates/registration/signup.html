@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% block title %}Create account{% endblock %}{% block content %}
+{% comment %}Account creation form; the shared field template prints each input.{% endcomment %}
+<section class="page-title page-hero compact"><h1>Create your account</h1><p>It is free. You need an account only to sell a laptop.</p></section>
+<section class="form-card form-panel">
+  <form method="post">
+    {% csrf_token %}
+    {% include 'registration/_fields.html' %}
+    <button class="btn btn-primary btn-big" type="submit">Create account</button>
+  </form>
+  <p class="form-note">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+</section>
+{% endblock %}
+

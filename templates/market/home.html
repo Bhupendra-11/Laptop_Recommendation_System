@@ -1,0 +1,73 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Find the right laptop{% endblock %}{% block content %}
+{% comment %}Homepage introduction, quick Finder link and newest catalog laptops.{% endcomment %}
+{% comment %}Show the finder, recommended laptops, and trust information.{% endcomment %}
+<section class="hero">
+  <div class="hero-copy">
+    <span class="badge hero-eyebrow"><span class="eyebrow-dot"></span> YOUR PERSONAL LAPTOP GUIDE</span>
+    <h1>The right laptop.<br /><em>A choice you'll feel good about.</em></h1>
+    <p class="lead">No confusing specs. Tell us what you need and what you want to spend. We’ll help you find a laptop that fits.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary btn-big" href="{% url 'finder' %}">Find my laptop <span aria-hidden="true">→</span></a>
+      <a class="hero-text-link" href="{% url 'browse' %}">Browse all laptops <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="hero-proof"><span class="proof-check">✓</span> Free to use <span class="proof-separator">·</span> Takes about a minute</div>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <div class="art-orbit"></div><div class="art-orbit orbit-two"></div>
+    <div class="laptop-art">
+      <div class="screen"><div class="screen-content">
+        <div class="screen-top"><i></i><i></i><i></i><b>11LAPTOPS</b></div>
+        <span class="screen-tag">YOUR NEXT</span><strong>Great<br />match.</strong>
+        <div class="screen-lines"><i></i><i></i></div>
+        <span class="screen-chip">Made for your everyday</span>
+      </div></div>
+      <div class="keyboard"></div><div class="laptop-base"></div>
+    </div>
+    <div class="float-note note-top"><span class="note-symbol">✦</span><span><b>Made for you</b><small>Find your perfect fit</small></span></div>
+    <div class="float-note note-bottom"><span class="note-star">₹</span><span><b>Smarter choices</b><small>For every budget</small></span></div>
+    <span class="art-caption">A little clarity goes a long way</span>
+  </div>
+</section>
+
+<section class="trust-row trust" aria-label="What you can do on 11Laptops">
+  <div><span class="trust-symbol">⌕</span><span><b>Find your fit</b><small>Recommendations by budget</small></span></div>
+  <div><span class="trust-symbol">⇄</span><span><b>Compare clearly</b><small>Side by side, no guesswork</small></span></div>
+  <div><span class="trust-symbol">₹</span><span><b>Shop smarter</b><small>See the details that matter</small></span></div>
+</section>
+
+<section class="section discovery-section">
+  <div class="section-intro section-head"><div><span class="section-kicker eyebrow">A GOOD PLACE TO START</span><h2>What are you looking for?</h2></div><p>Pick a path. We’ll take it from there.</p></div>
+  <div class="tiles quick-links">
+    <a class="tile task-tile task-finder" href="{% url 'finder' %}"><span class="task-icon" aria-hidden="true">✳</span><span class="task-copy"><b>Help me choose</b><span>Get personal picks for your budget and needs.</span></span><span class="task-arrow" aria-hidden="true">↗</span></a>
+    <a class="tile task-tile task-browse" href="{% url 'browse' %}?tag=launch"><span class="task-icon" aria-hidden="true">▱</span><span class="task-copy"><b>Explore laptops</b><span>Browse models and find the specs you need.</span></span><span class="task-arrow" aria-hidden="true">↗</span></a>
+    <a class="tile task-tile task-compare" href="{% url 'compare' %}"><span class="task-icon" aria-hidden="true">⇄</span><span class="task-copy"><b>Compare models</b><span>See up to three choices side by side.</span></span><span class="task-arrow" aria-hidden="true">↗</span></a>
+    <a class="tile task-tile task-used" href="{% url 'used' %}"><span class="task-icon" aria-hidden="true">⌂</span><span class="task-copy"><b>Shop pre-loved</b><span>Find a used laptop or list your own.</span></span><span class="task-arrow" aria-hidden="true">↗</span></a>
+    <a class="tile task-tile task-repair" href="{% url 'repair' %}"><span class="task-icon" aria-hidden="true">✣</span><span class="task-copy"><b>Fix a problem</b><span>Try safe steps for common laptop issues.</span></span><span class="task-arrow" aria-hidden="true">↗</span></a>
+  </div>
+</section>
+
+<section class="team-section" aria-labelledby="team-title">
+  <div class="team-heading"><span class="section-kicker">THE PEOPLE BEHIND 11LAPTOPS</span><h2 id="team-title">Meet our team</h2></div>
+  <div class="team-showcase" aria-label="The four people behind 11Laptops">
+    <article class="person-card">
+      <img class="person-photo-slot" src="{% static 'images/Bhupendra.jpeg' %}" alt="Bhupendra" />
+      <div class="person-details"><span class="person-number">MEMBER 01</span><h2>Bhupendra Vishwakarma</h2><span class="portfolio-slot">Portfolio link goes here ↗</span></div>
+      <!-- Replace each photo slot with a photo and each portfolio slot with the member's portfolio link. -->
+    </article>
+    <article class="person-card">
+      <img class="person-photo-slot" src="{% static 'images/harshdp.png' %}" alt="Harsh" />
+      <div class="person-details"><span class="person-number">MEMBER 02</span><h2>Harsh Patel</h2><span class="portfolio-slot"> https://harsh-portfolio-gold-five.vercel.app/ ↗</span></div>
+    </article>
+    <article class="person-card">
+      <img class="person-photo-slot" src="{% static 'images/lucky.jpeg' %}" alt="Laxman" />
+      <div class="person-details"><span class="person-number">MEMBER 03</span><h2>Laxman Patel</h2><span class="portfolio-slot">Portfolio link goes here ↗</span></div>
+    </article>
+    <article class="person-card">
+      <img class="person-photo-slot" src="{% static 'images/Chapta.jpeg' %}" alt="Harsh" />
+      <div class="person-details"><span class="person-number">MEMBER 04</span><h2>Harsh Suryawanshi</h2><span class="portfolio-slot">Portfolio link goes here ↗</span></div>
+    </article>
+  </div>
+</section>
+
+{% endblock %}

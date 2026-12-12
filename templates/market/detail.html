@@ -1,0 +1,46 @@
+{% extends 'base.html' %}{% load inr %}{% block title %}{{ laptop.name }}{% endblock %}{% block content %}
+{% comment %}Show one laptop's summary and populated workbook specifications.{% endcomment %}
+<a class="back-link" href="{% url 'browse' %}">← Back to all laptops</a>
+<section class="detail-layout">
+  <div class="detail-art">
+    {% with photos=laptop.photos.all %}{% if photos %}{% include 'market/_photo_gallery.html' with photos=photos photo_label=laptop.name %}{% elif laptop.image_url %}<img class="laptop-photo" src="{{ laptop.image_url }}" alt="{{ laptop.name }}" />{% else %}<div><b>{{ laptop.brand }}</b><br />{{ laptop.category }}</div>{% endif %}{% endwith %}
+  </div>
+  <div>
+    {% if laptop.is_demo %}<span class="badge badge-warn">Sample data: price and details are only an example</span>{% endif %}
+    <h1>{{ laptop.name }}</h1>
+    <p class="lead">{{ laptop.description|default:"Here are the main things to know about this laptop." }}</p>
+    <div class="detail-price">{% if laptop.price_inr %}₹{{ laptop.price_inr|inr }}{% else %}Price not listed{% endif %}
+      <small>{% if laptop.is_demo %}Example price, not a real offer{% else %}Price in our list. Please check the latest price in the store.{% endif %}</small>
+    </div>
+    <div class="fact-list">
+      <div class="fact"><small>Processor</small><b>{{ laptop.processor }}</b><span>The brain of the laptop</span></div>
+      <div class="fact"><small>Memory (RAM)</small><b>{% if laptop.ram_gb %}{{ laptop.ram_gb }} GB {{ laptop.memory_type }}{% else %}Not listed{% endif %}</b><span>Helps open many apps together</span></div>
+      <div class="fact"><small>Storage</small><b>{% if laptop.storage_gb %}{{ laptop.storage_gb }} GB{% else %}Not listed{% endif %}</b><span>Space for files, photos and apps</span></div>
+      <div class="fact"><small>Graphics</small><b>{{ laptop.gpu|default:'Not listed' }}</b><span>Used for games, video and design</span></div>
+      <div class="fact"><small>Screen size</small><b>{% if laptop.screen_inches %}{{ laptop.screen_inches }} inch{% else %}Not listed{% endif %}</b><span>Measured corner to corner</span></div>
+      <div class="fact"><small>Rating</small><b>{% if laptop.rating %}{{ laptop.rating }} out of 5{% else %}Not rated yet{% endif %}</b></div>
+    </div>
+    <section class="extra-specifications">
+      <h2>All saved details</h2>
+      <dl>
+        <dt>Brand</dt><dd>{{ laptop.brand|default:'Not listed' }}</dd>
+        {% if laptop.series %}<dt>Series</dt><dd>{{ laptop.series }}</dd>{% endif %}
+        {% if laptop.product_model %}<dt>Model</dt><dd>{{ laptop.product_model }}</dd>{% endif %}
+        {% if laptop.purpose %}<dt>Purpose</dt><dd>{{ laptop.purpose }}</dd>{% endif %}
+        <dt>Category</dt><dd>{{ laptop.category|default:'Not listed' }}</dd>
+        {% if laptop.price_source %}<dt>Price source</dt><dd>{{ laptop.price_source }}</dd>{% endif %}
+        {% if laptop.price_checked_date %}<dt>Price checked</dt><dd>{{ laptop.price_checked_date }}</dd>{% endif %}
+        <dt>New launch</dt><dd>{% if laptop.is_new_launch %}Yes{% else %}No{% endif %}</dd>
+        <dt>Trending</dt><dd>{% if laptop.is_trending %}Yes{% else %}No{% endif %}</dd>
+        {% if laptop.description %}<dt>Description</dt><dd>{{ laptop.description }}</dd>{% endif %}
+        {% for label, value in laptop.dataset_specs.items %}
+          {% if value != None and value != "" %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endif %}
+        {% endfor %}
+      </dl>
+      {% if laptop.price_inr and laptop.product_url %}<a href="{{ laptop.product_url }}" target="_blank" rel="noopener">Check this laptop on Amazon</a>{% endif %}
+    </section>
+    <div class="detail-actions"><a class="btn btn-light" href="{% url 'compare' %}?ids={{ laptop.pk }}">Compare this laptop</a>{% include 'market/_wishlist_button.html' %}</div>
+  </div>
+</section>
+
+{% endblock %}

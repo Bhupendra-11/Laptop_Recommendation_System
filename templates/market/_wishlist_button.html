@@ -1,0 +1,11 @@
+{% comment %}Signed-in visitors can save a laptop; guests are asked to sign in.{% endcomment %}
+{% if user.is_authenticated %}
+<form class="wishlist-toggle-form" method="post" action="{% url 'wishlist_toggle' laptop.pk %}" data-wishlist-form>
+  {% csrf_token %}
+  <input type="hidden" name="action" value="{% if laptop.pk in wishlist_laptop_ids %}remove{% else %}add{% endif %}" data-wishlist-action />
+  <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+  <button class="wishlist-button{% if laptop.pk in wishlist_laptop_ids %} is-saved{% endif %}" type="submit" data-wishlist-button data-laptop-id="{{ laptop.pk }}" aria-pressed="{% if laptop.pk in wishlist_laptop_ids %}true{% else %}false{% endif %}">{% if laptop.pk in wishlist_laptop_ids %}♥ Saved{% else %}♡ Wishlist{% endif %}</button>
+</form>
+{% else %}
+<button class="wishlist-button" type="button" data-auth-modal-open data-login-url="{% url 'login' %}?next={{ request.get_full_path|urlencode }}" data-signup-url="{% url 'signup' %}?next={{ request.get_full_path|urlencode }}" aria-label="Sign in to save {{ laptop.name }} to your wishlist">♡ Wishlist</button>
+{% endif %}

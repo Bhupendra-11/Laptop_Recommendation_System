@@ -1,0 +1,30 @@
+{% extends 'base.html' %}{% load inr %}{% block title %}{{ listing.title }}{% endblock %}{% block content %}
+{% comment %}Show the full description, condition, price and seller contact status.{% endcomment %}
+<a class="back-link" href="{% url 'used' %}">← Back to used laptops</a>
+<section class="detail-layout used-listing-detail">
+  <div class="detail-art">
+    {% with photos=listing.photos.all %}{% if photos %}{% include 'market/_photo_gallery.html' with photos=photos photo_label=listing.title %}{% else %}<div aria-hidden="true">💻</div>{% endif %}{% endwith %}
+  </div>
+  <div class="detail-panel">
+    {% if listing.is_demo %}<span class="badge badge-warn">Demo listing · Not for sale</span>{% endif %}
+    <h1>{{ listing.title }}</h1>
+    <p class="lead">{{ listing.details }}</p>
+    <div class="detail-price">₹{{ listing.price_inr|inr }}
+      <small>{% if listing.is_demo %}Illustrative sample price{% else %}Price set by the seller{% endif %}</small>
+    </div>
+    <div class="fact-list">
+      <div class="fact"><small>Condition</small><b>{{ listing.condition }}</b></div>
+      <div class="fact"><small>Location</small><b>{% if listing.is_demo %}Sample listing{% else %}{{ listing.city }}{% endif %}</b></div>
+      {% if not listing.is_demo %}<div class="fact"><small>Seller</small><b>{{ listing.seller.username }}</b></div>{% endif %}
+    </div>
+    {% if listing.is_demo %}
+    <div class="note">This is sample data to preview the page. It is not a real offer and seller contact is unavailable.</div>
+    {% else %}
+    {% if listing.contact_publicly %}<a class="btn btn-primary" href="tel:{{ listing.contact }}">Call seller · {{ listing.contact }}</a>{% else %}<p>The seller has hidden their phone number.</p>{% endif %}
+    {% if user.is_authenticated and user.pk == listing.seller_id %}
+    <form method="post" action="{% url 'deactivate_listing' listing.pk %}">{% csrf_token %}<button class="btn btn-light" type="submit">Remove my listing</button></form>
+    {% endif %}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

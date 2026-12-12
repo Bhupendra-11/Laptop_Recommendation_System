@@ -1,0 +1,126 @@
+<!doctype html>
+{% load static %}
+{% comment %}The static tag builds URLs for CSS, JavaScript and image files.{% endcomment %}
+{% comment %}Shared page frame. Other templates fill in the title and content blocks.{% endcomment %}
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    {% comment %}Child pages can replace this title using the title block.{% endcomment %}
+    <title>{% block title %}11Laptops{% endblock %} | 11Laptops</title>
+    <link rel="icon" type="image/jpeg" href="{% static 'images/logomain.png' %}" />
+    <link rel="stylesheet" href="{% static 'app.css' %}?v=provided-11" />
+    <link rel="stylesheet" href="{% static 'theme.css' %}?v=provided-16" />
+    <link rel="stylesheet" href="{% static 'project.css' %}?v=provided-71" />
+  </head>
+  <body>
+    <header class="site-header topbar">
+      <!-- Shared brand, account links, menu button and search box. -->
+      <div class="header-top-shell masthead-main">
+        <div class="container header-top">
+          <a class="brand" href="{% url 'home' %}" aria-label="11Laptops home"><img class="brand-logo brand-icon" src="{% static 'images/logomain.png' %}" alt="" /><span>11Laptops</span></a>
+          <form class="header-search" action="{% url 'browse' %}" method="get" role="search" data-suggest-url="{% url 'search_suggestions' %}">
+            <input type="search" name="q" placeholder="Search laptops, brands or processors" aria-label="Search laptops" aria-autocomplete="list" aria-controls="header-search-suggestions" aria-expanded="false" />
+            <button type="submit" aria-label="Submit search"><span class="search-icon" aria-hidden="true"></span></button>
+            <div class="search-suggestions" id="header-search-suggestions" role="listbox" aria-label="Laptop search suggestions" hidden></div>
+          </form>
+          <div class="account">
+            {% comment %}Show account actions based on whether the visitor is signed in.{% endcomment %}
+            {% if user.is_authenticated %}
+            <a class="wishlist-header-link" href="{% url 'wishlist' %}" {% if request.resolver_match.url_name == 'wishlist' %}aria-current="page"{% endif %}>Wishlist <span id="wishlist-count">{{ wishlist_count }}</span></a>
+            <details class="profile-menu">
+              <summary>Profile</summary>
+              <div class="profile-panel">
+                <h2>Account details</h2>
+                <dl>
+                  <div><dt>Name</dt><dd>{{ user.get_full_name|default:user.username }}</dd></div>
+                  <div><dt>Username</dt><dd>{{ user.username }}</dd></div>
+                  <div><dt>Email</dt><dd>{{ user.email|default:"Not added" }}</dd></div>
+                  <div><dt>Mobile number</dt><dd>{{ user.profile.mobile_number|default:"Not added" }}</dd></div>
+                </dl>
+                <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="link-btn">Log out</button></form>
+              </div>
+            </details>
+            {% else %}
+            <button class="account-auth-button small-cta" type="button" data-auth-modal-open data-login-url="{% url 'login' %}" data-signup-url="{% url 'signup' %}" aria-haspopup="dialog">
+              Login/Signup
+            </button>
+            {% endif %}
+          </div>
+          <button class="menu-toggle nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open menu"><span></span><span></span></button>
+        </div>
+      </div>
+      <div class="nav-shell">
+        {% with page=request.resolver_match.url_name %}
+        <nav class="main-nav" id="main-nav" aria-label="Main menu">
+          <a href="{% url 'home' %}" {% if page == "home" %}class="is-active" aria-current="page"{% endif %}>Home</a>
+          <a href="{% url 'finder' %}" {% if page == "finder" %}class="is-active" aria-current="page"{% endif %}>Finder</a>
+          <a href="{% url 'browse' %}" {% if page == "browse" or page == "detail" %}class="is-active" aria-current="page"{% endif %}>All laptops</a>
+          <a href="{% url 'compare' %}" {% if page == "compare" %}class="is-active" aria-current="page"{% endif %}>Compare</a>
+          <a href="{% url 'used' %}" {% if page == "used" or page == "new_listing" %}class="is-active" aria-current="page"{% endif %}>Used laptops</a>
+          <a href="{% url 'repair' %}" {% if page == "repair" %}class="is-active" aria-current="page"{% endif %}>Repair guide</a>
+        </nav>
+        {% endwith %}
+      </div>
+    </header>
+    {% comment %}Show notices such as a successful sign-up or a form error.{% endcomment %}
+    {% if messages %}
+    <div class="messages" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>
+    {% endif %}
+    {% if not user.is_authenticated %}
+    <div class="auth-modal" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title" hidden>
+      <div class="auth-modal-backdrop" data-auth-modal-close></div>
+      <section class="auth-modal-panel">
+        <button class="auth-modal-close" type="button" data-auth-modal-close aria-label="Close account dialog">&times;</button>
+        <div class="auth-modal-brand" aria-label="11Laptops"><img src="{% static 'images/logomain.png' %}" alt="" /><strong>11<span>Laptops</span></strong></div>
+        <h2 id="auth-modal-title" class="auth-modal-heading">Welcome to 11Laptops</h2>
+        <div class="auth-modal-tabs" role="tablist" aria-label="Account options">
+          <button type="button" role="tab" aria-selected="true" data-auth-tab="login">LOGIN</button>
+          <button type="button" role="tab" aria-selected="false" data-auth-tab="signup">SIGN UP</button>
+        </div>
+        <div class="auth-modal-content" aria-live="polite">
+          <div class="auth-modal-loading">Loading...</div>
+        </div>
+      </section>
+    </div>
+    {% endif %}
+    <div class="toast-message" role="status" aria-live="polite"></div>
+    <!-- Each page puts its own content inside this shared layout. -->
+    {% comment %}Each page puts its own main section inside this block.{% endcomment %}
+    <main id="content" class="container">{% block content %}{% endblock %}</main>
+    <aside class="compare-tray" id="compare-tray" aria-label="Laptop comparison tray" hidden>
+      <div class="compare-tray-head">
+        <div>
+          <strong>Compare <span id="compare-tray-count" aria-live="polite">0</span> of 3</strong>
+          <p id="compare-tray-hint">Choose at least two laptops to compare.</p>
+        </div>
+        <button class="compare-tray-collapse" type="button" aria-expanded="true" aria-controls="compare-tray-content" aria-label="Collapse comparison tray">−</button>
+      </div>
+      <div class="compare-tray-content" id="compare-tray-content">
+        <div class="compare-tray-items" id="compare-tray-items"></div>
+        <div class="compare-tray-actions">
+          <button class="btn btn-primary" id="compare-tray-submit" type="button" disabled>Compare now</button>
+          <button class="btn btn-light" id="compare-tray-clear" type="button">Clear selection</button>
+        </div>
+      </div>
+    </aside>
+    <div class="photo-lightbox" id="photo-lightbox" role="dialog" aria-modal="true" aria-label="Laptop photo viewer" hidden>
+      <button class="photo-lightbox-backdrop" type="button" data-photo-close aria-label="Close photo viewer"></button>
+      <div class="photo-lightbox-panel">
+        <button class="photo-lightbox-close" type="button" data-photo-close aria-label="Close photo viewer">&times;</button>
+        <button class="photo-lightbox-nav photo-lightbox-prev" type="button" data-photo-prev aria-label="Previous photo">&#8249;</button>
+        <img class="photo-lightbox-image" id="photo-lightbox-image" alt="" />
+        <button class="photo-lightbox-nav photo-lightbox-next" type="button" data-photo-next aria-label="Next photo">&#8250;</button>
+        <p class="photo-lightbox-count" id="photo-lightbox-count" aria-live="polite"></p>
+      </div>
+    </div>
+    <footer>
+      <div class="container">
+        <b>11Laptops</b>
+        <span>We help you find the right laptop for your money.</span>
+        <span>Prices can change in the store. Please check the final price before you buy.</span>
+      </div>
+    </footer>
+    <script src="{% static 'app.js' %}?v=repair-details-1"></script>
+  </body>
+</html>

@@ -1,0 +1,100 @@
+{% extends 'base.html' %}{% load inr %}{% block title %}Compare laptops{% endblock %}{% block content %}
+{% comment %}Let visitors choose laptops and compare their saved specifications.{% endcomment %}
+<section class="page-title page-hero compact compare-page-title">
+  <h1>Compare laptops</h1>
+  <p>Choose 2 or 3 laptops. We will show them side by side and tell you which one fits best.</p>
+</section>
+
+<section class="form-card form-panel wide" id="compare-picker-board" data-selected-ids="{{ selected_ids }}" data-suggest-url="{% url 'compare_suggestions' %}">
+  <div class="compare-slots">
+    {% comment %}Create three picker boxes; the third laptop is optional.{% endcomment %}
+    {% for slot in "123" %}
+    <div class="compare-picker-slot" data-compare-slot="{{ forloop.counter0 }}">
+      <label for="compare-search-{{ forloop.counter }}">Laptop {{ forloop.counter }}{% if forloop.counter > 2 %} (optional){% endif %}</label>
+      <div class="compare-picker-input-wrap">
+        <input id="compare-search-{{ forloop.counter }}" type="search" data-compare-search autocomplete="off" placeholder="Type a name, then tap it" />
+        <button type="button" class="compare-slot-clear" aria-label="Remove laptop {{ forloop.counter }}" hidden>×</button>
+      </div>
+      <div class="compare-suggestions" hidden></div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="compare-controls">
+    <label for="compare-work">What will you use the laptop for?</label>
+    <select id="compare-work" name="work">
+      {% for key, label in work_labels.items %}<option value="{{ key }}" {% if work == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <button type="button" id="compare-now-button" class="btn btn-primary btn-big" disabled>Compare now</button>
+  </div>
+  <div class="compare-selection-preview" id="compare-selection-preview" aria-live="polite"></div>
+  <datalist id="compare-laptop-catalog">
+    {% for laptop in catalog %}<option value="{{ laptop.name }}" data-laptop-id="{{ laptop.pk }}" data-brand="{{ laptop.brand }}" data-price="{{ laptop.price_inr }}"></option>{% endfor %}
+  </datalist>
+</section>
+
+{% if can_compare %}
+{% comment %}Only show recommendations and the comparison table after two laptops are selected.{% endcomment %}
+<section class="compare-results">
+  {% if best_pick %}
+  <div class="compare-pick">
+    
+    <div>
+      <h2>Best choice for {{ work_label|lower }}: {{ best_pick.laptop.name }}</h2>
+      <p>Why: {{ best_pick.reason }}.</p>
+    </div>
+    <strong>{% if best_pick.laptop.price_inr %}₹{{ best_pick.laptop.price_inr|inr }}{% else %}Price not listed{% endif %}</strong>
+  </div>
+  {% endif %}
+  <div class="compare-cards">
+    {% comment %}Each card explains why one selected laptop fits the chosen use.{% endcomment %}
+    {% for item in recommendations %}
+    <article class="compare-card {% if item.laptop.pk == best_pick.laptop.pk %}compare-card-best{% endif %}">
+      {% if item.laptop.pk == best_pick.laptop.pk %}<span class="badge">Best choice</span>{% endif %}
+      {% if item.laptop.is_demo %}<span class="badge badge-warn">Sample data</span>{% endif %}
+      <h3>{{ item.laptop.name }}</h3>
+      <div class="price">{% if item.laptop.price_inr %}₹{{ item.laptop.price_inr|inr }}{% else %}Price not listed{% endif %}</div>
+      <p><b>Why it fits:</b> {{ item.reason }}.</p>
+      <a class="btn btn-light" href="{% url 'detail' item.laptop.pk %}">See details</a>
+    </article>
+    {% endfor %}
+  </div>
+  <h2>Side by side</h2>
+  <p class="hint">On a phone, slide the table left and right to see everything.</p>
+  <div class="table-wrap">
+    <table class="compare-table">
+      <thead><tr><th>What</th>{% for laptop in laptops %}<th><span class="compare-table-brand">{{ laptop.brand }}</span>{{ laptop.name }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% comment %}Each table row compares one detail across the selected laptops.{% endcomment %}
+        <tr class="compare-group"><th colspan="{{ laptops|length|add:1 }}">Price and basics</th></tr>
+        <tr><th>Price</th>{% for laptop in laptops %}<td><b>{% if laptop.price_inr %}₹{{ laptop.price_inr|inr }}{% else %}Not listed{% endif %}</b>{% if laptop.is_demo %}<br /><span class="muted">Example price</span>{% endif %}</td>{% endfor %}</tr>
+        <tr><th>Brand</th>{% for laptop in laptops %}<td>{{ laptop.brand }}</td>{% endfor %}</tr>
+        <tr><th>Series</th>{% for laptop in laptops %}<td>{{ laptop.series|default:'Not listed' }}</td>{% endfor %}</tr>
+        <tr><th>Model</th>{% for laptop in laptops %}<td>{{ laptop.product_model|default:'Not listed' }}</td>{% endfor %}</tr>
+        <tr><th>Best for</th>{% for laptop in laptops %}<td>{{ laptop.category }}</td>{% endfor %}</tr>
+        <tr><th>Purpose</th>{% for laptop in laptops %}<td>{{ laptop.purpose|default:'Not listed' }}</td>{% endfor %}</tr>
+        <tr><th>Rating</th>{% for laptop in laptops %}<td>{% if laptop.rating %}{{ laptop.rating }} out of 5{% else %}Not rated yet{% endif %}</td>{% endfor %}</tr>
+        <tr><th>New launch</th>{% for laptop in laptops %}<td>{% if laptop.is_new_launch %}Yes{% else %}No{% endif %}</td>{% endfor %}</tr>
+        <tr><th>Trending</th>{% for laptop in laptops %}<td>{% if laptop.is_trending %}Yes{% else %}No{% endif %}</td>{% endfor %}</tr>
+        <tr><th>Photos</th>{% for laptop in laptops %}<td>{% with photos=laptop.photos.all %}{% for photo in photos %}<a href="{{ photo.image.url }}" target="_blank" rel="noopener"><img src="{{ photo.image.url }}" width="120" loading="lazy" alt="{{ laptop.name }} photo" /></a>{% endfor %}{% if not photos and laptop.image_url %}<img src="{{ laptop.image_url }}" width="120" loading="lazy" alt="{{ laptop.name }}" />{% endif %}{% if not photos and not laptop.image_url %}Not listed{% endif %}{% endwith %}</td>{% endfor %}</tr>
+        <tr><th>Description</th>{% for laptop in laptops %}<td>{{ laptop.description|default:'Not listed' }}</td>{% endfor %}</tr>
+        <tr><th>Price source</th>{% for laptop in laptops %}<td>{{ laptop.price_source|default:'Not listed' }}</td>{% endfor %}</tr>
+        <tr><th>Price checked</th>{% for laptop in laptops %}<td>{{ laptop.price_checked_date|default:'Not listed' }}</td>{% endfor %}</tr>
+        <tr><th>Amazon link</th>{% for laptop in laptops %}<td>{% if laptop.price_inr and laptop.product_url %}<a href="{{ laptop.product_url }}" target="_blank" rel="noopener">Check this model</a>{% else %}Not listed{% endif %}</td>{% endfor %}</tr>
+        <tr class="compare-group"><th colspan="{{ laptops|length|add:1 }}">Speed</th></tr>
+        <tr><th>Processor</th>{% for laptop in laptops %}<td>{{ laptop.processor }}</td>{% endfor %}</tr>
+        <tr><th>Graphics</th>{% for laptop in laptops %}<td>{{ laptop.gpu|default:'Not listed' }}</td>{% endfor %}</tr>
+        <tr><th>Memory (RAM)</th>{% for laptop in laptops %}<td>{% if laptop.ram_gb %}{{ laptop.ram_gb }} GB {{ laptop.memory_type }}{% else %}Not listed{% endif %}</td>{% endfor %}</tr>
+        <tr class="compare-group"><th colspan="{{ laptops|length|add:1 }}">Space and screen</th></tr>
+        <tr><th>Storage</th>{% for laptop in laptops %}<td>{% if laptop.storage_gb %}{{ laptop.storage_gb }} GB{% else %}Not listed{% endif %}</td>{% endfor %}</tr>
+        <tr><th>Screen size</th>{% for laptop in laptops %}<td>{% if laptop.screen_inches %}{{ laptop.screen_inches }} inch{% else %}Not listed{% endif %}</td>{% endfor %}</tr>
+        {% if comparison_specs %}<tr class="compare-group"><th colspan="{{ laptops|length|add:1 }}">More saved specifications</th></tr>{% for spec in comparison_specs %}<tr><th>{{ spec.label }}</th>{% for value in spec.values %}<td>{{ value }}</td>{% endfor %}</tr>{% endfor %}{% endif %}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted">This advice uses the details saved on 11Laptops. Please check the latest price in the store before you buy.</p>
+</section>
+{% else %}
+<div class="empty compare-empty"><div><h3>Pick at least 2 laptops</h3><p>Choose them in the boxes above, then press “Compare now”.</p></div></div>
+{% endif %}
+{% endblock %}
+

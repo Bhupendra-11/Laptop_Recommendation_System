@@ -1,0 +1,12 @@
+{% comment %}Shared sign-up and login field renderer, so both forms use the same layout.{% endcomment %}
+{% if form.non_field_errors %}{{ form.non_field_errors }}{% endif %}
+{% comment %}Loop through the Django form fields and show each label, hint, input and error.{% endcomment %}
+{% for field in form %}
+<div class="field">
+  <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+  {% if field.help_text %}<span class="helptext">{{ field.help_text|safe }}</span>{% endif %}
+  {{ field }}
+  {{ field.errors }}
+</div>
+{% endfor %}
+

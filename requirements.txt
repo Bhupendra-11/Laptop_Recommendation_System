@@ -1,0 +1,11 @@
+# Django runs the website, forms, database and admin pages.
+Django>=5.1,<5.2
+# ImageField uses Pillow to verify uploaded image files.
+Pillow>=10.0
+# These packages support the optional price-model integration.
+# Match the sklearn version used to train the bundled price_model.pkl.
+scikit-learn==1.6.1
+pandas>=2.2
+joblib>=1.4
+# Workbook reader for the laptop dataset import command.
+openpyxl>=3.1

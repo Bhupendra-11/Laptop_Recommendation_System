@@ -1,0 +1,32 @@
+{% extends 'base.html' %}{% block title %}Sell my laptop{% endblock %}{% block content %}
+{% comment %}Form for a signed-in seller to publish a used laptop listing.{% endcomment %}
+<section class="page-title page-hero compact">
+  <h1>Sell my laptop</h1>
+  <p>Submit your laptop for review. It will appear after an admin approves it.</p>
+</section>
+<section class="form-card form-panel used-listing-form">
+  <div class="listing-form-intro">
+    <span>SELL ON 11LAPTOPS</span>
+    <h2>Listing details</h2>
+    <p>Add clear information so buyers know what you’re selling.</p>
+  </div>
+  <form method="post" enctype="multipart/form-data">
+    {% comment %}CSRF token helps protect Django forms from unwanted submissions.{% endcomment %}
+    {% csrf_token %}
+    {% if errors %}<div class="errorlist" role="alert">{% for field, error in errors.items %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
+    <div class="field"><label for="title">Laptop name</label><span class="field-hint">Brand and model. Example: HP Pavilion 15</span><input id="title" name="title" required maxlength="180" value="{{ values.title }}" /></div>
+    <div class="field"><label for="details">About the laptop</label><span class="field-hint">Write its age, memory, storage, what comes in the box, and any problems. Maximum 5,000 characters.</span><textarea id="details" name="details" required maxlength="5000" rows="4">{{ values.details }}</textarea></div>
+    <div class="field"><label for="photos">Laptop photos (optional)</label><span class="field-hint">Choose up to 8 photos, each 10 MB or smaller. JPG, PNG, WebP or GIF.</span><input id="photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple />{% if errors.photos %}<span class="field-error">{{ errors.photos }}</span>{% endif %}</div>
+    <div class="field"><label for="condition">Condition</label>
+      <select id="condition" name="condition" required>
+        {% for option in conditions %}<option value="{{ option }}" {% if values.condition == option %}selected{% endif %}>{{ option }}</option>{% endfor %}
+      </select></div>
+    <div class="field"><label for="price">Your price (₹)</label><input id="price" name="price" type="number" min="1" required value="{{ values.price }}" /></div>
+    <div class="field"><label for="city">Your city</label><input id="city" name="city" required value="{{ values.city }}" /></div>
+    <div class="field"><label for="contact">Your phone number</label><span class="field-hint">This number is shown to everyone on an approved listing.</span><input id="contact" name="contact" required value="{{ values.contact }}" /></div>
+    <div class="field consent-field"><label for="contact_publicly"><input id="contact_publicly" type="checkbox" name="contact_publicly" required {% if values.contact_publicly == 'on' %}checked{% endif %} /><span>I agree to show my phone number publicly on this listing.</span></label>{% if errors.contact_publicly %}<span class="field-error">{{ errors.contact_publicly }}</span>{% endif %}</div>
+    <button class="btn btn-primary btn-big" type="submit">Submit for review</button>
+  </form>
+</section>
+{% endblock %}
+

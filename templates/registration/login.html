@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% block title %}Log in{% endblock %}{% block content %}
+{% comment %}Login uses Django's built-in form and the shared field template.{% endcomment %}
+<section class="page-title page-hero compact"><h1>Log in</h1><p>Log in to sell a laptop.</p></section>
+<section class="form-card form-panel">
+  <form method="post">
+    {% csrf_token %}
+    {% include 'registration/_fields.html' %}
+    <button class="btn btn-primary btn-big" type="submit">Log in</button>
+  </form>
+  <p class="form-note"><a href="{% url 'password_reset' %}">Forgot your password?</a></p>
+  <p class="form-note">New here? <a href="{% url 'signup' %}">Create a free account</a></p>
+</section>
+{% endblock %}
+

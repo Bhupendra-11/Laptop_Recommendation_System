@@ -1,0 +1,44 @@
+{% extends 'base.html' %}{% block title %}Fix my laptop{% endblock %}{% block content %}
+{% comment %}Ask for the problem first, then show the matching safe steps below.{% endcomment %}
+<section class="page-title page-hero compact repair-page-title">
+  <h1>Fix my laptop</h1>
+  <p>Tell us what is wrong. We will give you safe steps to try first.</p>
+</section>
+<section class="form-card form-panel wide repair-card">
+  <form class="repair-form" method="post" action="#steps">
+    {% csrf_token %}
+    <div class="field">
+      <label for="repair-issue">What is the problem?</label>
+      <select id="repair-issue" name="issue" required>
+        <option value="" {% if not selected %}selected{% endif %} disabled>Choose a problem</option>
+        <option value="slow" {% if selected == "slow" %}selected{% endif %}>It is slow</option>
+        <option value="battery" {% if selected == "battery" %}selected{% endif %}>Battery ends fast</option>
+        <option value="overheat" {% if selected == "overheat" %}selected{% endif %}>It gets very hot</option>
+        <option value="display" {% if selected == "display" %}selected{% endif %}>Screen problem</option>
+        <option value="other" {% if selected == "other" %}selected{% endif %}>Something else</option>
+      </select>
+      {% if problem_error %}<p class="field-error" role="alert">{{ problem_error }}</p>{% endif %}
+    </div>
+    <div class="field" id="custom-issue-wrap">
+      <label for="custom-issue">Describe the problem</label>
+      <textarea id="custom-issue" name="custom_issue" rows="3" maxlength="500" placeholder="Tell us what is happening" {% if selected == "other" %}required{% endif %}>{{ custom_issue }}</textarea>
+      <p class="field-hint">Optional for the listed problems; required for “Something else”.</p>
+    </div>
+    <p class="muted">Your problem description is sent to Google Gemini to suggest safe checks. Do not include passwords or personal information.</p>
+    <button class="btn btn-primary btn-big" type="submit">Show me the steps</button>
+  </form>
+</section>
+<div id="steps">
+{% if solutions %}
+{% comment %}Repeat one numbered instruction for every step provided by the view.{% endcomment %}
+<section class="section">
+  {% if custom_issue %}<p class="muted">For this problem: {{ custom_issue }}</p>{% endif %}
+  {% if ai_error %}<p class="note" role="status">{{ ai_error }}</p>{% elif ai_used %}<p class="note" role="status">Gemini suggestions — check each step and stop if it feels unsafe.</p>{% endif %}
+  <h2>{% if ai_used %}Gemini repair suggestions{% else %}Try these safe steps, one by one{% endif %}</h2>
+  <div class="steps">{% for step in solutions %}<div><span class="step-number" aria-hidden="true">{{ forloop.counter }}</span><p>{{ step }}</p></div>{% endfor %}</div>
+</section>
+{% endif %}
+</div>
+<div class="note"><b>Safety first.</b> If the battery looks swollen, you smell burning, or water went inside, switch it off, unplug it and stop using it. Take it to an authorised service centre.</div>
+{% endblock %}
+

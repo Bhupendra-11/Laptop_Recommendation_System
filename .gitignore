@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+db.sqlite3
+.venv/
+ml_models/*.pkl
+ml_models/*.joblib
+.env

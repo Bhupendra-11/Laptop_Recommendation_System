@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% block title %}My wishlist{% endblock %}{% block content %}
+{% comment %}Show saved laptops or a helpful empty state when there are none.{% endcomment %}
+<section class="page-title page-hero compact">
+  <h1>My wishlist</h1>
+  <p>Your saved laptops, all in one place.</p>
+</section>
+<section class="section wishlist-results" id="wishlist-page" data-empty-message="Your wishlist is empty. Browse laptops and tap Wishlist to save one here.">
+  {% if laptops %}
+  <div class="product-grid catalog-list">
+    {% for laptop in laptops %}{% include 'market/_laptop_card.html' with compare=True %}{% endfor %}
+  </div>
+  {% if page_obj.paginator.num_pages > 1 %}
+  <nav class="catalog-pagination" aria-label="Wishlist pages">
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}" rel="prev">Previous</a>{% endif %}
+    <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}" rel="next">Next</a>{% endif %}
+  </nav>
+  {% endif %}
+  {% else %}
+  <div class="empty"><div><h3>Your wishlist is empty</h3><p>Browse laptops and tap Wishlist to save one here.</p></div><a class="btn btn-primary" href="{% url 'browse' %}">Browse laptops</a></div>
+  {% endif %}
+</section>
+{% endblock %}

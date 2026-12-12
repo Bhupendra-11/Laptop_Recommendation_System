@@ -1,0 +1,101 @@
+{% extends 'base.html' %}{% block title %}All laptops{% endblock %}{% block content %}
+{% comment %}Search and filter the full laptop catalog.{% endcomment %}
+<section class="page-title page-hero compact browse-page-title">
+  <h1>All laptops</h1>
+  <p>Search, filter and compare laptops to find the right fit.</p>
+</section>
+
+<form class="search-row search" method="get" action="{% url 'browse' %}" role="search">
+  <input type="search" name="q" value="{{ q }}" placeholder="Type a brand, model or processor" aria-label="Search laptops" />
+  <button class="btn btn-primary" type="submit">Search</button>
+</form>
+
+<details class="filters catalog-filters filter-panel">
+  <summary class="filter-toggle">
+    <span class="filter-toggle-content">
+      <span class="filter-toggle-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" focusable="false"><path d="M4 7h16M4 17h16M9 7v0M15 17v0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="7" r="2.3" fill="white" stroke="currentColor" stroke-width="1.8"/><circle cx="15" cy="17" r="2.3" fill="white" stroke="currentColor" stroke-width="1.8"/></svg>
+      </span>
+      <span class="filter-toggle-copy"><span class="filter-toggle-title">Filters &amp; sort</span><span class="filter-toggle-hint">Choose brand, price and specs</span></span>
+    </span>
+    <span class="filter-toggle-caret" aria-hidden="true"></span>
+  </summary>
+  <div class="filters-body">
+    <form method="get" action="{% url 'browse' %}">
+      <input type="hidden" name="q" value="{{ q }}" />
+      <fieldset class="choice-grid">
+        <legend>Show me</legend>
+        <label class="choice"><input type="radio" name="tag" value="" {% if not request.GET.tag %}checked{% endif %} /><span><b>All laptops</b></span></label>
+        <label class="choice"><input type="radio" name="tag" value="launch" {% if request.GET.tag == "launch" %}checked{% endif %} /><span><b>New launches</b></span></label>
+        <label class="choice"><input type="radio" name="tag" value="trending" {% if request.GET.tag == "trending" %}checked{% endif %} /><span><b>Popular now</b></span></label>
+      </fieldset>
+      <div class="filter-grid">
+            <label>Lowest price (₹)<input type="number" name="min_price" min="0" step="1000" value="{{ filters.min_price }}" placeholder="No minimum" /></label>
+            <label>Highest price (₹)<input type="number" name="max_price" min="0" step="1000" value="{{ filters.max_price }}" placeholder="No limit" /></label>
+            <label>Brand
+              <select name="brand"><option value="">All brands</option>
+                {% for brand in brands %}<option value="{{ brand }}" {% if filters.brand == brand %}selected{% endif %}>{{ brand }}</option>{% endfor %}
+              </select>
+            </label>
+            <label>Use
+              <select name="category"><option value="">Any use</option>
+                {% for category in categories %}<option value="{{ category }}" {% if filters.category == category %}selected{% endif %}>{{ category }}</option>{% endfor %}
+              </select>
+            </label>
+            <label>Memory (RAM)
+              <select name="min_ram"><option value="">Any</option>
+                <option value="8" {% if filters.min_ram == "8" %}selected{% endif %}>8 GB or more</option>
+                <option value="16" {% if filters.min_ram == "16" %}selected{% endif %}>16 GB or more</option>
+                <option value="32" {% if filters.min_ram == "32" %}selected{% endif %}>32 GB or more</option>
+              </select>
+            </label>
+            <label>Storage (SSD)
+              <select name="min_storage"><option value="">Any</option>
+                <option value="256" {% if filters.min_storage == "256" %}selected{% endif %}>256 GB or more</option>
+                <option value="512" {% if filters.min_storage == "512" %}selected{% endif %}>512 GB or more</option>
+                <option value="1024" {% if filters.min_storage == "1024" %}selected{% endif %}>1 TB or more</option>
+              </select>
+            </label>
+            <label>Sort by
+              <select name="sort">
+                <option value="recommended" {% if filters.sort == "recommended" %}selected{% endif %}>Best for most people</option>
+                <option value="price_low" {% if filters.sort == "price_low" %}selected{% endif %}>Price: low to high</option>
+                <option value="price_high" {% if filters.sort == "price_high" %}selected{% endif %}>Price: high to low</option>
+                <option value="newest" {% if filters.sort == "newest" %}selected{% endif %}>Recently added</option>
+              </select>
+            </label>
+      </div>
+      <div class="filter-actions">
+        <button class="btn btn-primary" type="submit">Show laptops</button>
+        <a class="btn btn-light" href="{% url 'browse' %}">Reset all</a>
+      </div>
+    </form>
+  </div>
+</details>
+
+<div class="catalog-main">
+    {% comment %}Show matching laptop rows, or a helpful empty message.{% endcomment %}
+    {% if laptops %}
+    <section class="catalog-results">
+      <div class="section-head">
+        <h2>{{ catalog_count }} laptop{% if catalog_count != 1 %}s{% endif %} found</h2>
+      </div>
+      <div class="product-grid catalog-list">
+        {% for laptop in laptops %}{% include 'market/_laptop_card.html' with compare=True %}{% endfor %}
+      </div>
+      {% if page_obj.paginator.num_pages > 1 %}
+      <nav class="catalog-pagination" aria-label="Laptop result pages">
+        {% if page_obj.has_previous %}<a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.previous_page_number }}" rel="prev">Previous</a>{% endif %}
+        <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.next_page_number }}" rel="next">Next</a>{% endif %}
+      </nav>
+      {% endif %}
+    </section>
+    {% else %}
+    <div class="empty">
+      <div><h3>No laptops found</h3><p>Try a bigger price range, a smaller memory or storage choice, or clear the filters.</p></div>
+      <a class="btn btn-primary" href="{% url 'browse' %}">Clear all filters</a>
+    </div>
+    {% endif %}
+  </div>
+{% endblock %}
