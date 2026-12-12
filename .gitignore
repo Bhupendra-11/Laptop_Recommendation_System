@@ -5,3 +5,4 @@ db.sqlite3
 ml_models/*.pkl
 ml_models/*.joblib
 .env
+staticfiles/

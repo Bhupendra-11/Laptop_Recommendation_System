@@ -115,6 +115,21 @@ These are starting points, not current India retail feeds. Check each dataset's 
 
 ## Deployment settings
 
+### Deploy to Render
+
+Push this project to GitHub, then create the service in Render from `render.yaml`.
+
+1. In Render, choose **New > Blueprint** and select the GitHub repository.
+2. Render creates the PostgreSQL database, web service and persistent media disk.
+3. Build runs `pip install -r requirements.txt`, Django migrations and `collectstatic`.
+4. After deployment, open the Render service shell and create an admin:
+
+```bash
+python manage.py createsuperuser
+```
+
+The configured Blueprint variables are `DATABASE_URL`, `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=false`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_SECURE_SSL_REDIRECT=true`, and `MEDIA_ROOT`.
+
 The project always stores its database in `db.sqlite3` beside `manage.py`. For deployment, set these environment variables at your hosting provider (never commit real values):
 
 - `DJANGO_DEBUG=false`

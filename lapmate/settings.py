@@ -3,6 +3,7 @@
 # Path builds reliable project file locations; os reads deployment settings.
 from pathlib import Path
 import os
+import dj_database_url
 
 
 # Find project files from this settings.py location, not from the current folder.
@@ -25,6 +26,9 @@ if not DEBUG and SECRET_KEY == "dev-only-insecure-key-for-local-use":
 ALLOWED_HOSTS = [host.strip() for host in os.environ.get(
     "DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,[::1]" if DEBUG else ""
 ).split(",") if host.strip()]
+render_hostname = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+if render_hostname:
+    ALLOWED_HOSTS.append(render_hostname)
 if not DEBUG and not ALLOWED_HOSTS:
     raise RuntimeError("Set DJANGO_ALLOWED_HOSTS before running with DJANGO_DEBUG=false.")
 
@@ -41,6 +45,7 @@ INSTALLED_APPS = [
 # Middleware is Django's request/response pipeline (security, sessions and auth).
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -69,11 +74,14 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "lapmate.wsgi.application"
 
-# Keep all project data in the SQLite file beside manage.py.
-DATABASES = {"default": {
-    "ENGINE": "django.db.backends.sqlite3",
-    "NAME": BASE_DIR / "db.sqlite3",
-}}
+# Render provides DATABASE_URL for PostgreSQL. SQLite remains the local default.
+DATABASES = {
+    "default": dj_database_url.config(
+        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        conn_max_age=600,
+        conn_health_checks=True,
+    )
+}
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
@@ -88,13 +96,22 @@ TIME_ZONE = "Asia/Kolkata"
 USE_I18N = True
 USE_TZ = True
 
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
 # Find CSS, JavaScript and image files in the project's static folder.
 STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_ROOT = BASE_DIR / "staticfiles"
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 
 # Uploaded laptop photos are saved in media/ and served locally during development.
 MEDIA_URL = "media/"
-MEDIA_ROOT = BASE_DIR / "media"
+MEDIA_ROOT = Path(os.environ.get("MEDIA_ROOT", BASE_DIR / "media"))
 
 # Default key type for database IDs and where sign-in/out returns the visitor.
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
@@ -113,6 +130,7 @@ DEFAULT_FROM_EMAIL = os.environ.get("DJANGO_DEFAULT_FROM_EMAIL", "11Laptops <nor
 
 # Production HTTPS defaults can be overridden when TLS ends at a trusted proxy.
 SECURE_SSL_REDIRECT = os.environ.get("DJANGO_SECURE_SSL_REDIRECT", str(not DEBUG)).lower() in {"1", "true", "yes", "on"}
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 SECURE_CONTENT_TYPE_NOSNIFF = True

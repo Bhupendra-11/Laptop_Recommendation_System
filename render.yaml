@@ -1,0 +1,34 @@
+databases:
+  - name: 11laptops-db
+    plan: free
+    databaseName: 11laptops
+    user: 11laptops
+
+services:
+  - type: web
+    name: 11laptops
+    runtime: python
+    plan: free
+    buildCommand: "bash build.sh"
+    startCommand: "gunicorn lapmate.wsgi:application"
+    disk:
+      name: 11laptops-media
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: DATABASE_URL
+        fromDatabase:
+          name: 11laptops-db
+          property: connectionString
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: DJANGO_SECURE_SSL_REDIRECT
+        value: "true"
+      - key: MEDIA_ROOT
+        value: /var/data/media
